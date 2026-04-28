@@ -1,0 +1,112 @@
+{% extends "finance/base.html" %}
+{% block title %}
+  {% if form.instance.pk %}Edit Transaction{% else %}Add Transaction{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center bg-gray-50 py-10 px-4">
+  
+  <div class="max-w-md w-full bg-white p-6 rounded-xl shadow-lg">
+
+    <!-- 🔥 Title -->
+    <h2 class="text-2xl font-bold text-center text-indigo-600 mb-4">
+      {% if form.instance.pk %}
+        ✏️ Edit Transaction
+      {% else %}
+        ➕ Add Transaction
+      {% endif %}
+    </h2>
+
+    <!-- ❌ Errors -->
+    {% if form.errors %}
+    <div class="bg-red-100 text-red-600 p-3 rounded mb-4 text-sm">
+      Please fix the errors below.
+    </div>
+    {% endif %}
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+
+      <!-- Title -->
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Title</label>
+        <input type="text" name="title"
+               value="{{ form.title.value|default:'' }}"
+               class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400"
+               placeholder="e.g. Salary, Rent" required>
+      </div>
+
+      <!-- Amount -->
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Amount</label>
+        <input type="number" step="0.01" name="amount"
+               value="{{ form.amount.value|default:'' }}"
+               class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400"
+               placeholder="Enter amount" required>
+      </div>
+
+      <!-- Type -->
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Transaction Type</label>
+        <select name="transaction_type"
+                class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400"
+                required>
+
+          <option value="">Select Type</option>
+
+          <option value="Income"
+            {% if form.transaction_type.value == 'Income' %}selected{% endif %}>
+            Income
+          </option>
+
+          <option value="Expense"
+            {% if form.transaction_type.value == 'Expense' %}selected{% endif %}>
+            Expense
+          </option>
+
+        </select>
+      </div>
+
+      <!-- Date -->
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Date</label>
+        <input type="date" name="date"
+               value="{{ form.date.value|date:'Y-m-d' }}"
+               class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400"
+               required>
+      </div>
+
+      <!-- Category -->
+      <div>
+        <label class="block text-sm text-gray-600 mb-1">Category</label>
+        <input type="text" name="category"
+               value="{{ form.category.value|default:'' }}"
+               class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-400"
+               placeholder="e.g. Food, Rent" required>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit"
+              class="w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition">
+        {% if form.instance.pk %}
+          Update Transaction
+        {% else %}
+          Add Transaction
+        {% endif %}
+      </button>
+
+    </form>
+
+    <!-- Back -->
+    <div class="text-center mt-4">
+      <a href="{% url 'dashboard' %}" class="text-sm text-indigo-600 hover:underline">
+        ← Back to Dashboard
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}

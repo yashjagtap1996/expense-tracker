@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <title>{% block title %}{% endblock title %}</title>
+</head>
+
+<body class="bg-gray-100">
+
+<!-- 🔥 Navbar -->
+<nav class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+
+    <h1 class="text-xl font-bold tracking-wide">💰 Finance Tracker</h1>
+
+    <div class="space-x-6 flex items-center text-sm">
+      {% if user.is_staff %}
+<a href="{% url 'admin_dashboard' %}" class="mx-4 text-yellow-300">
+  Admin Panel
+</a>
+{% endif %}
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}" class="hover:text-yellow-300">Dashboard</a>
+        <a href="{% url 'transaction_add' %}" class="hover:text-yellow-300">Add</a>
+        <a href="{% url 'transaction_list' %}" class="hover:text-yellow-300">Transactions</a>
+        <a href="{% url 'goal_add' %}" class="hover:text-yellow-300">Goals</a>
+
+        <form id="logout-form" action="{% url 'logout' %}" method="POST">
+          {% csrf_token %}
+          <button class="bg-red-500 px-3 py-1 rounded hover:bg-red-600 transition">
+            Logout
+          </button>
+        </form>
+
+      {% else %}
+        <a href="{% url 'login' %}" class="hover:text-yellow-300">Login</a>
+        <a href="{% url 'register' %}" class="hover:text-yellow-300">Register</a>
+      {% endif %}
+
+    </div>
+  </div>
+</nav>
+
+<!-- Page Content -->
+<div class="max-w-7xl mx-auto px-6 py-6">
+  {% block content %}{% endblock content %}
+</div>
+
+<!-- 🔥 Toast Messages -->
+{% if messages %}
+<div id="message-container" class="fixed top-5 right-5 space-y-3 z-50">
+  {% for message in messages %}
+    <div class="bg-indigo-600 text-white px-4 py-3 rounded shadow-lg animate-pulse">
+      {{ message }}
+    </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<script>
+setTimeout(() => {
+  let box = document.getElementById('message-container');
+  if (box) box.remove();
+}, 4000);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,95 @@
+{% extends "finance/base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<h1 class="text-3xl font-bold text-center mb-8 text-red-600">
+  🛠 Admin Dashboard
+</h1>
+
+<!-- 🔥 Stats -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+
+  <div class="bg-blue-500 text-white p-5 rounded-lg shadow">
+    👥 Users: {{ total_users }}
+  </div>
+
+  <div class="bg-green-500 text-white p-5 rounded-lg shadow">
+    💰 Income: ₹{{ total_income }}
+  </div>
+
+  <div class="bg-red-500 text-white p-5 rounded-lg shadow">
+    💸 Expense: ₹{{ total_expense }}
+  </div>
+
+</div>
+
+<!-- 📊 Charts -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+  <!-- Income vs Expense -->
+  <div class="bg-white p-5 rounded-xl shadow">
+    <h3 class="font-semibold mb-3">Income vs Expense</h3>
+    <canvas id="pieChart"></canvas>
+  </div>
+
+  <!-- Category Expenses -->
+  <div class="bg-white p-5 rounded-xl shadow">
+    <h3 class="font-semibold mb-3">Category Expenses</h3>
+    <canvas id="barChart"></canvas>
+  </div>
+
+</div>
+
+<!-- 🔥 Top Users -->
+<div class="bg-white p-5 rounded-xl shadow mt-6">
+  <h3 class="font-semibold mb-4">Top Users by Spending</h3>
+  <canvas id="userChart"></canvas>
+</div>
+
+<!-- 📊 Chart JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+// 🔵 Pie Chart (Income vs Expense)
+new Chart(document.getElementById('pieChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Income', 'Expense'],
+    datasets: [{
+      data: [{{ total_income }}, {{ total_expense }}],
+      backgroundColor: ['#22c55e', '#ef4444']
+    }]
+  }
+});
+
+// 🟣 Category Chart
+new Chart(document.getElementById('barChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ categories|safe }},
+    datasets: [{
+      label: 'Expenses',
+      data: {{ category_totals|safe }},
+      backgroundColor: '#6366f1'
+    }]
+  }
+});
+
+// 🔥 Top Users Chart
+new Chart(document.getElementById('userChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ top_users|safe }},
+    datasets: [{
+      label: 'Spending',
+      data: {{ top_user_totals|safe }},
+      backgroundColor: '#f59e0b'
+    }]
+  }
+});
+
+</script>
+
+{% endblock %}

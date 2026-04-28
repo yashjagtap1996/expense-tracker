@@ -1,0 +1,142 @@
+{% extends "finance/base.html" %}
+{% block title %}Dashboard{% endblock title %}
+
+{% block content %}
+
+<!-- 🔥 Welcome -->
+<div class="mb-10 text-center">
+  <h1 class="text-4xl font-bold text-indigo-600">
+    Welcome, {{ request.user|capfirst }} 👋
+  </h1>
+  <p class="text-gray-600 mt-2">Track your finances smartly</p>
+</div>
+
+<!-- 💰 Summary Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+
+  <div class="bg-gradient-to-r from-green-400 to-green-600 text-white p-6 rounded-xl shadow-lg">
+    <h2 class="text-lg">Total Income</h2>
+    <p class="text-3xl font-bold mt-2">₹{{ total_income }}</p>
+  </div>
+
+  <div class="bg-gradient-to-r from-red-400 to-red-600 text-white p-6 rounded-xl shadow-lg">
+    <h2 class="text-lg">Total Expense</h2>
+    <p class="text-3xl font-bold mt-2">₹{{ total_expense }}</p>
+  </div>
+
+  <div class="bg-gradient-to-r from-indigo-500 to-purple-600 text-white p-6 rounded-xl shadow-lg">
+    <h2 class="text-lg">Net Savings</h2>
+    <p class="text-3xl font-bold mt-2">₹{{ net_savings }}</p>
+  </div>
+
+</div>
+
+<!-- 🧠 Insight -->
+{% if insight %}
+<div class="mb-6 p-4 bg-blue-100 text-blue-800 rounded-lg text-center">
+  {{ insight }}
+</div>
+{% endif %}
+
+<!-- 📊 Charts -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+
+  <!-- Doughnut Chart -->
+  <div class="bg-white p-6 rounded-xl shadow-lg">
+    <h2 class="text-lg font-semibold mb-4 text-gray-700">Income vs Expense</h2>
+    <canvas id="incomeExpenseChart"></canvas>
+  </div>
+
+  <!-- Category Chart -->
+  <div class="bg-white p-6 rounded-xl shadow-lg">
+    <h2 class="text-lg font-semibold mb-4 text-gray-700">Expenses by Category</h2>
+    <canvas id="categoryChart"></canvas>
+  </div>
+
+</div>
+
+<!-- 🎯 Goals Section -->
+<div class="bg-white p-6 rounded-xl shadow-lg">
+  <h2 class="text-2xl font-semibold mb-6 text-gray-800">🎯 Goals Progress</h2>
+
+  {% for item in goal_progress %}
+  <div class="mb-5">
+    <div class="flex justify-between mb-1">
+      <span class="font-medium text-gray-700">{{ item.goal.name }}</span>
+      <span class="text-sm text-gray-500">
+        {{ item.progress|floatformat:0 }}%
+      </span>
+    </div>
+
+    <div class="w-full bg-gray-200 rounded-full h-3">
+      <div class="bg-indigo-600 h-3 rounded-full"
+           style="width: {{ item.progress }}%">
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <p class="text-gray-500">No goals added yet.</p>
+  {% endfor %}
+</div>
+
+<!-- 🔥 Top Category Insight -->
+{% if top_category %}
+<div class="mt-6 p-4 bg-yellow-100 rounded-lg text-center">
+  🔥 You spend the most on <b>{{ top_category }}</b>
+</div>
+{% endif %}
+
+<!-- 🚀 Actions -->
+<div class="mt-8 flex justify-center gap-4">
+  <a href="{% url 'transaction_add' %}" 
+     class="bg-indigo-600 text-white px-6 py-2 rounded-lg shadow hover:bg-indigo-700">
+     + Add Transaction
+  </a>
+
+  <a href="{% url 'export_transactions' %}" 
+     class="bg-yellow-500 text-white px-6 py-2 rounded-lg shadow hover:bg-yellow-600">
+     Download Report
+  </a>
+</div>
+
+<!-- 📊 Chart JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // 🔵 Income vs Expense
+  const ctx1 = document.getElementById('incomeExpenseChart');
+
+  new Chart(ctx1, {
+    type: 'doughnut',
+    data: {
+      labels: ['Income', 'Expense'],
+      datasets: [{
+        data: [{{ total_income }}, {{ total_expense }}],
+        backgroundColor: ['#22c55e', '#ef4444']
+      }]
+    }
+  });
+
+  // 🟣 Category Chart
+  const ctx2 = document.getElementById('categoryChart');
+
+  new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: {{ categories|safe }},
+      datasets: [{
+        label: 'Expenses',
+        data: {{ category_totals|safe }},
+        backgroundColor: '#6366f1'
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+</script>
+
+{% endblock content %}
